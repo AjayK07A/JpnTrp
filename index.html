@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F8CB46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Japan Trip" />
+  <link id="pwaIconLink" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" href="" />
+  <title>Japan Trip in 14 Days 🇯🇵 (v5)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --blinkit-yellow: #F8CB46;
+      --blinkit-green: #0C831F;
+      --blinkit-green-dark: #096617;
+      --bg-warm: #FAF8F3;
+      --card-white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-warm);
+      color: #1A1A1A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbar for horizontal day selector */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Snappy Blinkit-style spring animations */
+    .spring-btn {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .spring-btn:active {
+      transform: scale(0.88);
+    }
+
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .flying-badge {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--blinkit-green);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(12, 131, 31, 0.35);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    /* Sticky green Trip Cart bar */
+    .trip-cart-bar {
+      background: linear-gradient(135deg, #0C831F 0%, #096617 100%);
+      box-shadow: 0 -6px 24px rgba(12, 131, 31, 0.25);
+    }
+
+    .day-pill-active {
+      background-color: #1A1A1A;
+      color: #F8CB46;
+      border-color: #1A1A1A;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-[#F8CB46] shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-neutral-900 leading-tight">
+              Japan Trip in 14 Days 🇯🇵
+            </h1>
+        <!-- Header Actions: Install + Mute Toggle -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="installAppBtn"
+            class="spring-btn h-10 px-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-[#F8CB46] shadow-sm flex items-center gap-1.5 text-xs font-extrabold border border-black/10"
+            title="Install App on Android"
+            aria-label="Install App on Android">
+            <span>📲</span>
+            <span class="hidden sm:inline">Install</span>
+          </button>
+          <button id="muteToggleBtn"
+            class="spring-btn shrink-0 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-sm flex items-center justify-center text-lg border border-black/10"
+            title="Toggle Sound Effects"
+            aria-label="Toggle Sound Effects">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <nav class="flex items-center gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5" id="mainTabs">
+        <button data-tab="itinerary" class="tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-neutral-900 text-white shadow-sm">
+          Itinerary 🗺️
+        </button>
+        <button data-tab="flights" class="tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/75 text-neutral-900 hover:bg-white">
+          Flights ✈️
+        </button>
+        <button data-tab="hotels" class="tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/75 text-neutral-900 hover:bg-white">
+          Hotels 🏨
+        </button>
+        <button data-tab="trains" class="tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/75 text-neutral-900 hover:bg-white">
+          Trains &amp; Boats 🚄
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Day Selector Pills (Shown on Itinerary Tab) -->
+  <section id="daySelectorSection" class="sticky top-[106px] sm:top-[108px] z-30 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-black/5 py-2.5">
+    <div id="dayPillsContainer" class="max-w-2xl mx-auto px-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="max-w-2xl mx-auto px-4 pt-4">
+    <!-- Itinerary View -->
+    <div id="view-itinerary" class="space-y-3">
+      <!-- Active Day Banner -->
+      <div id="activeDayBanner" class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm pop-in">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Stops List -->
+      <div id="stopsList" class="space-y-2.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Add Custom Stop Button -->
+      <div class="pt-2">
+        <button id="openAddModalBtn"
+          class="spring-btn w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-[#0C831F]/40 bg-[#0C831F]/5 hover:bg-[#0C831F]/10 text-[#0C831F] font-extrabold text-sm flex items-center justify-center gap-2">
+          <span>＋</span> Add Custom Stop / Note for <span id="addBtnDayLabel">Dec 29</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Flights View -->
+    <div id="view-flights" class="hidden space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Hotels View -->
+    <div id="view-hotels" class="hidden space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Trains & Boats View -->
+    <div id="view-trains" class="hidden space-y-3">
+      <!-- Populated by JS -->
+    </div>
+  </main>
+
+  <!-- Sticky Bottom "Trip Cart" Progress Bar -->
+  <div class="fixed bottom-0 left-0 right-0 z-40 px-3 pb-3 pt-1 pointer-events-none">
+    <div id="tripCartBar" class="trip-cart-bar pointer-events-auto max-w-2xl mx-auto rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl shrink-0" id="cartIcon">
+          🎒
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold tracking-tight" id="cartCountText">0 / 0 stops done</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F8CB46] text-neutral-900" id="cartPercentBadge">0%</span>
+          </div>
+          <div class="w-36 sm:w-56 h-1.5 bg-white/25 rounded-full overflow-hidden mt-1.5">
+            <div id="cartProgressBar" class="h-full bg-[#F8CB46] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <button id="resetProgressBtn"
+        class="spring-btn shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold border border-white/20">
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Custom Stop Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-black text-neutral-900">Add Custom Stop ✨</h3>
+          <p class="text-xs text-neutral-500 font-medium" id="modalDaySubtitle">Adding to Day 1 (Dec 29)</p>
+        </div>
+        <button id="closeAddModalBtn" class="spring-btn w-8 h-8 rounded-full bg-neutral-100 text-neutral-700 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <form id="addStopForm" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-neutral-600 mb-1">Time (optional)</label>
+            <input type="text" id="inputTime" placeholder="e.g. 11:00 AM"
+              class="w-full px-3 py-2.5 rounded-xl border border-neutral-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0C831F]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-neutral-600 mb-1">Emoji</label>
+            <input type="text" id="inputEmoji" value="📍" maxlength="4"
+              class="w-full px-3 py-2.5 rounded-xl border border-neutral-200 text-center text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0C831F]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-neutral-600 mb-1">Stop / Activity Title *</label>
+          <input type="text" id="inputTitle" required placeholder="e.g. Meiji Jingu Shrine"
+            class="w-full px-3 py-2.5 rounded-xl border border-neutral-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0C831F]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-neutral-600 mb-1">Location / Transit / Notes</label>
+          <textarea id="inputNote" rows="2" placeholder="Add directions, opening hours, or tips..."
+            class="w-full px-3 py-2.5 rounded-xl border border-neutral-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0C831F] resize-none"></textarea>
+        </div>
+
+        <button type="submit"
+          class="spring-btn w-full py-3 rounded-xl bg-[#0C831F] hover:bg-[#096617] text-white font-extrabold text-sm shadow-md">
+          Add to Day Plan 🇯🇵
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Toast (No alert/confirm!) -->
+  <div id="resetConfirmToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-neutral-900 text-white px-4 py-3 rounded-2xl shadow-xl items-center gap-3 max-w-[92vw]">
+    <span class="text-xs font-semibold">Reset all checked stops?</span>
+    <button id="confirmResetYes" class="spring-btn px-2.5 py-1 rounded-lg bg-[#F8CB46] text-neutral-900 text-xs font-bold">Yes</button>
+    <button id="confirmResetNo" class="spring-btn px-2.5 py-1 rounded-lg bg-white/15 text-white text-xs font-bold">No</button>
+  </div>
+
+  <!-- Android Install Instructions Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-black text-neutral-900">Install on Android 📲</h3>
+          <p class="text-xs text-neutral-500 font-medium">Run Japan Trip like a native app</p>
+        </div>
+        <button id="closeInstallModalBtn" class="spring-btn w-8 h-8 rounded-full bg-neutral-100 text-neutral-700 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs text-neutral-700 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#FAF8F3] border border-[#F8CB46]/50">
+          <p class="font-bold text-neutral-900 mb-1">1. Open this file in Google Chrome</p>
+          <p>Host it briefly (e.g. GitHub Pages, Netlify Drop, or Vercel) so Chrome loads it over HTTPS.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FAF8F3] border border-[#F8CB46]/50">
+          <p class="font-bold text-neutral-900 mb-1">2. Tap Menu (⋮) → Install app</p>
+          <p>Or tap <b>Add to Home screen</b>. Your checklist progress stays saved locally on your phone!</p>
+        </div>
+      </div>
+      <button id="triggerNativeInstallBtn" class="hidden spring-btn w-full mt-4 py-3 rounded-xl bg-[#0C831F] hover:bg-[#096617] text-white font-extrabold text-sm shadow-md">
+        Install Now
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Fresh v5 localStorage key so old cached data is cleared immediately
+    const STORAGE_KEY = 'japan_trip_blinkit_v5';
+
+    // Complete v5 Synced Itinerary Data (Dec 28, 2026 – Jan 10, 2027)
+    const ITINERARY_DATA = [
+      {
+        id: 'day-0', shortDate: 'Dec 28', weekday: 'Mon', dayLabel: 'Day 0', emoji: '✈️', city: 'In Transit',
+        title: 'Day 0 — Overnight Flight Delhi → Tokyo',
+        stay: 'No hotel needed (Overnight flight)',
+        tip: 'Air India Premium Economy • Confirm exact flight # & departure time.',
+        items: [
+          { id: 'd0-1', time: 'Evening', title: 'Overnight Flight DEL → HND', location: 'Air India Premium Economy', note: '3 cabin bags (buying a suitcase in Japan!). Confirm exact flight # & time.', emoji: '✈️', tag: 'Flight' }
+        ]
+      },
+      {
+        id: 'day-1', shortDate: 'Dec 29', weekday: 'Tue', dayLabel: 'Day 1', emoji: '🍣', city: 'Tokyo & Odaiba',
+        title: 'Day 1 — Arrival, Tsukiji, Ginza & Odaiba (LOCKED IN)',
+        stay: 'Oriental Hotel Tokyo Bay (1-8-2 Mihama, Urayasu | +81 47-350-8111)',
+        tip: 'Drop bags at 10 AM & update Booking.com arrival time from 1:00–2:00 AM!',
+        items: [
+          { id: 'd1-01', time: '08:00 AM', title: 'Land at Haneda Airport (HND)', location: 'Tokyo Haneda Airport', note: 'Air India Premium Economy arrival; clear immigration & customs.', emoji: '🛬', tag: 'Flight' },
+          { id: 'd1-02', time: '09:00 AM', title: 'Haneda Airport Limousine Bus to Shin-Urayasu', location: 'HND → Shin-Urayasu Station', note: '~40–60 min direct bus. Rail Alt: Monorail/Keikyu → JR Keiyo Line (~60–75 min).', emoji: '🚌', tag: 'Transit' },
+          { id: 'd1-03', time: '10:00 AM', title: 'Luggage Drop at Oriental Hotel Tokyo Bay', location: 'Connected to Shin-Urayasu Station', note: 'Drop cabin bags via pedestrian deck before heading out.', emoji: '🧳', tag: 'Hotel' },
+          { id: 'd1-04', time: '10:30 AM', title: 'Transit: JR Keiyo Line to Hatchobori → Hibiya Line', location: 'Shin-Urayasu → Tsukiji', note: '~35–40 min total.', emoji: '🚆', tag: 'Transit' },
+          { id: 'd1-05', time: '11:15 AM', title: 'Tsukiji Outer Market', location: 'Tsukiji, Chuo City', note: 'Sushi & Uni, Kocho Sweetshop, Donburi Ichiba.', emoji: '🍣', tag: 'Food' },
+          { id: 'd1-06', time: '01:30 PM', title: 'Move to Ginza', location: 'Tsukiji → Ginza', note: '~15–20 min walk or 2 stops Hibiya Line.', emoji: '🚶', tag: 'Transit' },
+          { id: 'd1-07', time: '01:50 PM', title: 'Ginza Itoya', location: '2-7-15 Ginza', note: '10:00 AM – 8:00 PM • Flagship stationery & specialty paper.', emoji: '📝', tag: 'Shopping' },
+          { id: 'd1-08', time: '02:50 PM', title: 'Uniqlo Ginza Flagship', location: '6-9-5 Ginza', note: '11:00 AM – 9:00 PM • 12 floors.', emoji: '🛍️', tag: 'Shopping' },
+          { id: 'd1-09', time: '03:30 PM', title: 'Ginza Tsuboyaki-imo (銀座 つぼやきいも)', location: '7-6-4 Ginza', note: 'Earthenware-roasted sweet potatoes (1:30 PM – 7:30 PM).', emoji: '🍠', tag: 'Food' },
+          { id: 'd1-10', time: '03:50 PM', title: 'Hakuhinkan Toy Park', location: '8-8-11 Ginza', note: '11:00 AM – 8:00 PM • Toy wonderland.', emoji: '🧸', tag: 'Shopping' },
+          { id: 'd1-11', time: '04:30 PM', title: 'Transit: Ginza → Ariake (Odaiba)', location: 'Ginza → Ariake', note: 'Head toward Odaiba/Ariake to arrive before last admission.', emoji: '🚊', tag: 'Transit' },
+          { id: 'd1-12', time: '05:15 PM', title: 'small worlds Miniature Museum', location: '1-3-33 Ariake', note: 'Last entry 6:00 PM • ¥3,200 Adult / ¥1,700 Child.', emoji: '🏙️', tag: 'Stop' },
+          { id: 'd1-13', time: '06:45 PM', title: 'Move to DECKS Tokyo Beach', location: 'Ariake → Daiba', note: '~24 min walk or short ride.', emoji: '🚶', tag: 'Transit' },
+          { id: 'd1-14', time: '07:10 PM', title: 'DECKS Tokyo Beach', location: '1-6-1 Daiba', note: 'Waterfront deck & dinner.', emoji: '🌉', tag: 'Food' },
+          { id: 'd1-15', time: '08:30 PM', title: 'Return: Tokyo Teleport → Shin-Kiba → Shin-Urayasu', location: 'Rinkai Line → JR Keiyo Line', note: '~37 min by train, or ~17 min taxi.', emoji: '🚆', tag: 'Transit' },
+          { id: 'd1-16', time: '09:15 PM', title: 'Check-in & Rest at Oriental Hotel Tokyo Bay', location: 'Shin-Urayasu', note: 'Rest up for Tokyo DisneySea tomorrow!', emoji: '🏨', tag: 'Hotel' }
+        ]
+      },
+      {
+        id: 'day-2', shortDate: 'Dec 30', weekday: 'Wed', dayLabel: 'Day 2', emoji: '🎢', city: 'Tokyo DisneySea',
+        title: 'Day 2 — Tokyo DisneySea: 3-DPA Plan, NO Frozen! (LOCKED IN)',
+        stay: 'Oriental Hotel Tokyo Bay (Night 2/2)',
+        tip: 'Skipping Anna & Elsa’s Frozen Journey saves ¥7,500! Total 3-DPA budget: ¥19,500 for 3 people.',
+        items: [
+          { id: 'd2-1', time: '08:30 AM', title: 'Enter Tokyo DisneySea & Buy DPA #1: Soaring', location: 'Soaring: Fantastic Flight', note: '¥2,500 × 3 = ¥7,500 • Buy immediately upon scanning in via app.', emoji: '🎟️', tag: 'DPA' },
+          { id: 'd2-2', time: 'Morning', title: 'Morning Rope-Drop Standby', location: 'Journey to the Center of the Earth / Tower of Terror', note: 'Ride standby while morning queues are shortest.', emoji: '🌋', tag: 'Stop' },
+          { id: 'd2-3', time: '~1 hr later', title: "Buy DPA #2: Peter Pan's Never Land Adventure", location: 'Fantasy Springs', note: '¥2,000 × 3 = ¥6,000 • High-energy 3D ride in Fantasy Springs!', emoji: '✨', tag: 'DPA' },
+          { id: 'd2-4', time: 'Midday', title: 'Buy DPA #3: Toy Story Mania! OR Journey', location: 'American Waterfront / Mysterious Island', note: '¥2,000 × 3 = ¥6,000 • Choose based on your morning rope-drop.', emoji: '🎯', tag: 'DPA' },
+          { id: 'd2-5', time: 'Optional', title: 'Believe! Sea of Dreams (Reserved Viewing DPA)', location: 'Mediterranean Harbor', note: '¥2,500 × 3 = ¥7,500 • Skip standing in the December cold!', emoji: '🎆', tag: 'Optional' }
+        ]
+      },
+      {
+        id: 'day-3', shortDate: 'Dec 31', weekday: 'Thu', dayLabel: 'Day 3', emoji: '🗼', city: 'Central Tokyo',
+        title: 'Day 3 — Optimized NYE (LOCKED IN)',
+        stay: 'Minn Asakusa Kuramae North (Dec 31 – Jan 2)',
+        tip: 'Sunset on Dec 31 is ~4:30 PM! Leave Odaiba well before the 9:15 PM NYE lockdown.',
+        items: [
+          { id: 'd3-1', time: '10:00 AM', title: 'Check out & Drop Bags at Minn Asakusa Kuramae North', location: 'Oriental Hotel Tokyo Bay → Kuramae', note: '~45–50 min transfer; travel light all day.', emoji: '🧳', tag: 'Hotel' },
+          { id: 'd3-2', time: '11:00 AM', title: 'Tokyo Skytree (Midday Slot)', location: 'Oshiage (Toei Asakusa Line, 2 stops)', note: 'Beat the evening NYE crowds!', emoji: '🗼', tag: 'Stop' },
+          { id: 'd3-3', time: '12:30 PM', title: 'Lunch in Asakusa', location: 'Near Asakusa Station', note: 'Asakusa Unatetsu (grilled eel) or Yoroiya Ramen (kid-friendly).', emoji: '🍜', tag: 'Food' },
+          { id: 'd3-4', time: '01:15 PM', title: 'Dessert: Age.3 ASAKUSA', location: 'Asakusa', note: 'Famous fried-bread cream sandwiches.', emoji: '🥪', tag: 'Food' },
+          { id: 'd3-5', time: '01:30 PM', title: '禅 ZEN Chopsticks Studio', location: 'Tosei Bldg 10F, 1-27-2 Asakusa', note: 'Cashless only; book online ahead (Klook/Viator).', emoji: '🥢', tag: 'Booked' },
+          { id: 'd3-6', time: '02:30 PM', title: 'Senso-ji Temple & Nakamise Street', location: 'Asakusa', note: 'New Year decorations; walk 2 min to Asakusa Pier by 3:15 PM.', emoji: '⛩️', tag: 'Stop' },
+          { id: 'd3-7', time: '03:30 PM', title: 'Sumida River Boat: Hotaluna', location: 'Asakusa Pier → Odaiba Seaside Park', note: 'Sunset ~4:30 PM • ¥2,000 Adult / ¥1,000 Child.', emoji: '⛴️', tag: 'Boat' },
+          { id: 'd3-8', time: '04:30 PM', title: 'Odaiba Evening & Dinner', location: 'Red Lobster Aqua City 6F / DiverCity', note: 'Rainbow Bridge views or DiverCity Tokyo Plaza food court backup.', emoji: '🦞', tag: 'Food' },
+          { id: 'd3-9', time: '07:00 PM', title: 'Return via Yurikamome Line', location: 'Daiba → Shimbashi → Kuramae', note: 'Sit in front seats over Rainbow Bridge! Toei Asakusa Line (~35 min).', emoji: '🚆', tag: 'Transit' }
+        ]
+      },
+      {
+        id: 'day-4', shortDate: 'Jan 1', weekday: 'Fri', dayLabel: 'Day 4', emoji: '⛩️', city: 'Central Tokyo',
+        title: 'Day 4 — Shrine, Ramen, Museum & Akihabara (LOCKED IN)',
+        stay: 'Minn Asakusa Kuramae North (Night 2/2)',
+        tip: 'Zero backtracking! Harajuku → Tokyo Station → Ueno → Akihabara → Kuramae.',
+        items: [
+          { id: 'd4-1', time: '09:30 AM', title: 'Meiji Jingu Shrine (Hatsumode)', location: 'Harajuku', note: 'Arrive before 10 AM to beat the 11 AM – 3 PM New Year surge.', emoji: '⛩️', tag: 'NEW' },
+          { id: 'd4-2', time: '10:45 AM', title: 'Harajuku / Takeshita Street', location: 'Harajuku', note: 'Quieter New Year morning stroll; Laforet Harajuku typically open.', emoji: '🎀', tag: 'Stop' },
+          { id: 'd4-3', time: '12:00 PM', title: 'Transit: JR Yamanote Line Harajuku → Tokyo Station', location: 'Harajuku → Tokyo', note: '~25–30 min direct loop train.', emoji: '🚆', tag: 'Transit' },
+          { id: 'd4-4', time: '12:30 PM', title: 'Lunch: Tokyo Ramen Street', location: 'B1F First Avenue Tokyo Station', note: '8 ramen shops; check Jan 1 shop hours.', emoji: '🍜', tag: 'Food' },
+          { id: 'd4-5', time: '01:45 PM', title: 'Transit: JR Yamanote/Keihin-Tohoku Tokyo → Ueno', location: 'Tokyo → Ueno', note: '~8–10 min ride.', emoji: '🚆', tag: 'Transit' },
+          { id: 'd4-6', time: '02:00 PM', title: 'Tokyo National Museum', location: 'Ueno Park', note: 'Special Jan 1 hours: 12:00 PM–8:00 PM • ¥1,000 adult • Shishimai Lion Dance ~2:15 PM • Pine Forest exhibit.', emoji: '🏛️', tag: 'NEW' },
+          { id: 'd4-7', time: '04:45 PM', title: 'Transit: JR Yamanote/Keihin-Tohoku Ueno → Akihabara', location: 'Ueno → Akihabara', note: '2 stops south (~3–4 min).', emoji: '🚆', tag: 'Transit' },
+          { id: 'd4-8', time: '05:00 PM', title: 'Akihabara Electric Town', location: 'Akihabara', note: 'Arcades, gachapon capsule toys, neon lights & quick dinner.', emoji: '🎮', tag: 'NEW' },
+          { id: 'd4-9', time: '07:00 PM', title: 'Return to Minn Asakusa Kuramae North', location: 'Akihabara → Kuramae', note: '~10–15 min taxi or short train.', emoji: '🏨', tag: 'Hotel' }
+        ]
+      },
+      {
+        id: 'day-5', shortDate: 'Jan 2', weekday: 'Sat', dayLabel: 'Day 5', emoji: '❄️', city: 'Nagano',
+        title: 'Day 5 — Tokyo → Nagano',
+        stay: 'Hotel Metropolitan Nagano (Jan 2 – Jan 4)',
+        items: [
+          { id: 'd5-1', time: 'Morning', title: 'Transfer Tokyo → Nagano', location: 'Hokuriku Shinkansen', note: '~1 hr 20 min bullet train to Hotel Metropolitan Nagano.', emoji: '🚄', tag: 'Transit' },
+          { id: 'd5-2', time: 'Afternoon', title: 'Zenko-ji Temple', location: 'Nagano', note: 'Historic temple in snowy Nagano.', emoji: '⛩️', tag: 'Stop' }
+        ]
+      },
+      {
+        id: 'day-6', shortDate: 'Jan 3', weekday: 'Sun', dayLabel: 'Day 6', emoji: '♨️', city: 'Nagano',
+        title: 'Day 6 — Nagano Snow & Onsen',
+        stay: 'Hotel Metropolitan Nagano (Night 2/2)',
+        items: [
+          { id: 'd6-1', time: 'Morning', title: 'Togakushi Shrine', location: 'Togakushi', note: 'Snowy cedar forest trails & soba.', emoji: '❄️', tag: 'Stop' },
+          { id: 'd6-2', time: 'Midday', title: 'Jigokudani Monkey Park', location: 'Yamanouchi', note: 'Snow monkeys bathing in hot springs.', emoji: '🐒', tag: 'Stop' },
+          { id: 'd6-3', time: 'Afternoon', title: 'Shiga Kogen & Yudanaka Onsen', location: 'Nagano Mountains', note: 'Snowfields & relaxing hot springs town.', emoji: '♨️', tag: 'Stop' }
+        ]
+      },
+      {
+        id: 'day-7', shortDate: 'Jan 4', weekday: 'Mon', dayLabel: 'Day 7', emoji: '🗻', city: 'Kawaguchiko',
+        title: 'Day 7 — Nagano → Kawaguchiko (Mt. Fuji)',
+        stay: 'Fuji View Hotel (Katsuyama 511 | +81555-83-2211)',
+        tip: 'Sit in Car 1, LEFT seats on Fujisan View Express for Mt. Fuji views!',
+        items: [
+          { id: 'd7-1', time: 'Morning', title: 'Transfer Nagano → Otsuki', location: 'Nagano → Otsuki', note: 'Leave buffer for the 2:57 PM express train.', emoji: '🚆', tag: 'Transit' },
+          { id: 'd7-2', time: '02:57 PM', title: 'Fujisan View Express', location: 'Otsuki → Kawaguchiko', note: 'Car 1, left seats!', emoji: '🗻', tag: 'Booked' },
+          { id: 'd7-3', time: 'Check-in', title: 'Fuji View Hotel', location: 'Fujikawaguchiko', note: 'Add arrival time on Booking.com!', emoji: '🏨', tag: 'Hotel' }
+        ]
+      },
+      {
+        id: 'day-8', shortDate: 'Jan 5', weekday: 'Tue', dayLabel: 'Day 8', emoji: '🐙', city: 'Osaka',
+        title: 'Day 8 — Kawaguchiko → Osaka',
+        stay: 'Hotel Universal Port Vita (Jan 5 – Jan 8)',
+        items: [
+          { id: 'd8-1', time: 'Midday', title: 'Transfer Kawaguchiko → Osaka', location: 'Hotel Universal Port Vita', note: 'Check-out Fuji View Hotel by 11:00 AM.', emoji: '🚄', tag: 'Transit' },
+          { id: 'd8-2', time: 'Evening', title: 'Evening Bayfront / Osaka Aquarium Check', location: 'Osaka Bay', note: 'Easy walk around Universal CityWalk or Kaiyukan.', emoji: '🐠', tag: 'Stop' }
+        ]
+      },
+      {
+        id: 'day-9', shortDate: 'Jan 6', weekday: 'Wed', dayLabel: 'Day 9', emoji: '🎋', city: 'Kyoto',
+        title: 'Day 9 — Kyoto Day Trip',
+        stay: 'Hotel Universal Port Vita (Osaka base, Night 2/3)',
+        items: [
+          { id: 'd9-1', time: 'Booked', title: 'teamLab Biovortex Kyoto', location: 'Kyoto', note: 'Confirmed booking!', emoji: '✨', tag: 'Booked' },
+          { id: 'd9-2', time: 'Day', title: 'Kinkaku-ji & Traditional Sweets', location: 'Kyoto', note: 'Golden Pavilion & matcha/wagashi stops.', emoji: '⛩️', tag: 'Stop' }
+        ]
+      },
+      {
+        id: 'day-10', shortDate: 'Jan 7', weekday: 'Thu', dayLabel: 'Day 10', emoji: '🎬', city: 'Osaka (USJ)',
+        title: 'Day 10 — Universal Studios Japan (USJ)',
+        stay: 'Hotel Universal Port Vita (Night 3/3)',
+        items: [
+          { id: 'd10-1', time: 'All Day', title: 'Universal Studios Japan (USJ Full Day)', location: 'Osaka', note: 'Studio & Express Pass day!', emoji: '🎬', tag: 'Park' }
+        ]
+      },
+      {
+        id: 'day-11', shortDate: 'Jan 8', weekday: 'Fri', dayLabel: 'Day 11', emoji: '🛍️', city: 'Osaka → Tokyo',
+        title: 'Day 11 — Osaka Shopping / Aquarium → Tokyo',
+        stay: 'Hotel Mercure near Haneda (Jan 8 – Jan 10)',
+        items: [
+          { id: 'd11-1', time: 'Morning', title: 'Osaka Shopping / Aquarium', location: 'Osaka', note: 'Last Osaka stops before heading back east.', emoji: '🛍️', tag: 'Shopping' },
+          { id: 'd11-2', time: 'Afternoon', title: 'Shinkansen to Tokyo', location: 'Shin-Osaka → Tokyo', note: 'Check in at Hotel Mercure near Haneda.', emoji: '🚄', tag: 'Transit' }
+        ]
+      },
+      {
+        id: 'day-12', shortDate: 'Jan 9', weekday: 'Sat', dayLabel: 'Day 12', emoji: '🍜', city: 'Tokyo',
+        title: 'Day 12 — Tokyo Final Day',
+        stay: 'Hotel Mercure near Haneda (Night 2/2)',
+        items: [
+          { id: 'd12-1', time: 'Day', title: 'Shin-Yokohama Ramen Museum / Hikiniku to Come Shibuya', location: 'Tokyo / Yokohama', note: 'Pick your final foodie highlight + last-minute shopping.', emoji: '🍜', tag: 'Food' },
+          { id: 'd12-2', time: 'Evening', title: 'Last-Minute Shopping & Packing', location: 'Hotel Mercure near Haneda', note: 'Pack all souvenirs safely!', emoji: '🧳', tag: 'Hotel' }
+        ]
+      },
+      {
+        id: 'day-13', shortDate: 'Jan 10', weekday: 'Sun', dayLabel: 'Day 13', emoji: '🛫', city: 'Departure',
+        title: 'Day 13 — Return Flight HND → DEL',
+        stay: 'Flight Home',
+        items: [
+          { id: 'd13-1', time: 'TBD', title: 'Return Flight HND → DEL', location: 'Air India', note: 'Confirm terminal & departure time. Sayonara Japan! 🇯🇵', emoji: '🛫', tag: 'Flight' }
+        ]
+      }
+    ];
+
+    const FLIGHTS_DATA = [
+      {
+        direction: 'Outbound • Mon, Dec 28, 2026',
+        route: 'Delhi (DEL) → Tokyo Haneda (HND)',
+        airline: 'Air India • Premium Economy',
+        detail: 'Arrives Tue, Dec 29 at 08:00 AM • 3 cabin bags (buying suitcase in Japan).',
+        status: 'Confirm Flight #'
+      },
+      {
+        direction: 'Return • Sun, Jan 10, 2027',
+        route: 'Tokyo Haneda (HND) → Delhi (DEL)',
+        airline: 'Air India',
+        detail: 'Staying at Hotel Mercure near Haneda (Jan 8–10) for smooth airport access.',
+        status: 'Confirm Time'
+      }
+    ];
+
+    const HOTELS_DATA = [
+      {
+        name: 'Oriental Hotel Tokyo Bay',
+        dates: 'Tue, Dec 29 – Thu, Dec 31, 2026 (2 nights)',
+        address: 'Chiba, Urayasu, Mihama 1-8-2, Japan',
+        phone: '+81 47-350-8111',
+        times: 'Check-in: 3:00 PM – 12:00 AM | Check-out: until 12:00 PM',
+        reminder: '⚠️ Booking.com Reminder: Update arrival time from 1:00–2:00 AM!'
+      },
+      {
+        name: 'Minn Asakusa Kuramae North',
+        dates: 'Thu, Dec 31, 2026 – Sat, Jan 2, 2027 (2 nights)',
+        address: 'Asakusa / Kuramae, Tokyo',
+        phone: 'Check Booking app',
+        times: 'Bag drop at 10:00 AM on Dec 31',
+        reminder: null
+      },
+      {
+        name: 'Hotel Metropolitan Nagano',
+        dates: 'Sat, Jan 2 – Mon, Jan 4, 2027 (2 nights)',
+        address: 'Nagano Station',
+        phone: 'Check Booking app',
+        times: 'Base for Zenko-ji, Togakushi & Snow Monkeys',
+        reminder: null
+      },
+      {
+        name: 'Fuji View Hotel',
+        dates: 'Mon, Jan 4 – Tue, Jan 5, 2027 (1 night)',
+        address: 'Yamanashi, Fujikawaguchiko, Katsuyama 511, Japan',
+        phone: '+81555-83-2211',
+        times: 'Check-in: from 3:00 PM | Check-out: until 11:00 AM',
+        reminder: '⚠️ Booking.com Reminder: Add your arrival time in the app.'
+      },
+      {
+        name: 'Hotel Universal Port Vita',
+        dates: 'Tue, Jan 5 – Fri, Jan 8, 2027 (3 nights)',
+        address: 'Universal City, Osaka',
+        phone: 'Check Booking app',
+        times: 'Base for Kyoto day trip (Jan 6) & USJ (Jan 7)',
+        reminder: null
+      },
+      {
+        name: 'Hotel Mercure near Haneda',
+        dates: 'Fri, Jan 8 – Sun, Jan 10, 2027 (2 nights)',
+        address: 'Haneda Area, Tokyo',
+        phone: 'Check Booking app',
+        times: 'Final Tokyo shopping & easy departure',
+        reminder: null
+      }
+    ];
+
+    const TRAINS_BOATS_DATA = [
+      {
+        date: 'Thu, Dec 31 • 15:30',
+        name: 'Sumida River Boat: Hotaluna ⛴️',
+        route: 'Asakusa Pier → Odaiba Seaside Park',
+        note: 'Sunset ~4:30 PM • ¥2,000 Adult / ¥1,000 Child.',
+        badge: 'Book Online'
+      },
+      {
+        date: 'Mon, Jan 4 • 14:57',
+        name: 'Fujisan View Express 🗻',
+        route: 'Otsuki → Kawaguchiko',
+        note: 'Car 1, LEFT seats for Mt. Fuji views!',
+        badge: 'Booked'
+      },
+      {
+        date: 'Tue, Dec 29 • 09:00',
+        name: 'Haneda Airport Limousine Bus 🚌',
+        route: 'Haneda Airport → Shin-Urayasu Station',
+        note: '~40–60 min direct. Rail Alt: Monorail/Keikyu → JR Keiyo Line.',
+        badge: 'Day 1'
+      },
+      {
+        date: 'Thu, Dec 31 • 19:00',
+        name: 'Yurikamome Line 🚆',
+        route: 'Daiba → Shimbashi → Toei Asakusa Line',
+        note: 'Sit in front seats over Rainbow Bridge! (~35 min back to Kuramae).',
+        badge: 'NYE Return'
+      },
+      {
+        date: 'Fri, Jan 1',
+        name: 'JR Yamanote & Keihin-Tohoku Loop 🚆',
+        route: 'Harajuku → Tokyo Station → Ueno → Akihabara',
+        note: 'Zero-backtracking day! Easy Suica/Pasmo taps all day.',
+        badge: 'Jan 1'
+      },
+      {
+        date: 'Sat, Jan 2',
+        name: 'Hokuriku Shinkansen 🚄',
+        route: 'Tokyo → Nagano',
+        note: 'Morning departure (~1 hr 20 min).',
+        badge: 'Confirm Time'
+      },
+      {
+        date: 'Fri, Jan 8',
+        name: 'Tokaido Shinkansen 🚄',
+        route: 'Shin-Osaka → Tokyo',
+        note: 'Afternoon return after Osaka shopping.',
+        badge: 'Confirm Time'
+      }
+    ];
+
+    // App State
+    let state = {
+      activeTab: 'itinerary',
+      activeDayId: 'day-1', // Default to Day 1 (Dec 29)
+      checkedIds: {},
+      customStops: {},
+      muted: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.checkedIds = parsed.checkedIds || {};
+          state.customStops = parsed.customStops || {};
+          state.muted = !!parsed.muted;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checkedIds: state.checkedIds,
+          customStops: state.customStops,
+          muted: state.muted
+        }));
+      } catch (e) {}
+    }
+
+    // Web Audio API Sound Effects
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (state.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'check') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'uncheck') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'complete') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + i * 0.08);
+            g.gain.setValueAtTime(0.14, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + i * 0.08);
+            o.stop(now + i * 0.08 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Flying check-badge animation into sticky bottom Trip Cart
+    function launchFlyingBadge(sourceEl) {
+      const cartEl = document.getElementById('cartIcon');
+      if (!sourceEl || !cartEl) return;
+      const srcRect = sourceEl.getBoundingClientRect();
+      const dstRect = cartEl.getBoundingClientRect();
+
+      const badge = document.createElement('div');
+      badge.className = 'flying-badge';
+      badge.textContent = '✓';
+      badge.style.left = (srcRect.left + srcRect.width / 2 - 17) + 'px';
+      badge.style.top = (srcRect.top + srcRect.height / 2 - 17) + 'px';
+      document.body.appendChild(badge);
+
+      requestAnimationFrame(() => {
+        const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+        const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+        badge.style.transform = `translate(${dx}px, ${dy}px) scale(0.4)`;
+        badge.style.opacity = '0.2';
+      });
+
+      setTimeout(() => badge.remove(), 580);
+    }
+
+    function getDayStops(day) {
+      const custom = state.customStops[day.id] || [];
+      return [...day.items, ...custom];
+    }
+
+    function getAllStopsCount() {
+      let total = 0;
+      let checked = 0;
+      ITINERARY_DATA.forEach(day => {
+        getDayStops(day).forEach(s => {
+          total++;
+          if (state.checkedIds[s.id]) checked++;
+        });
+      });
+      return { total, checked };
+    }
+
+    function updateTripCart() {
+      const { total, checked } = getAllStopsCount();
+      const pct = total ? Math.round((checked / total) * 100) : 0;
+      document.getElementById('cartCountText').textContent = `${checked} / ${total} stops done`;
+      document.getElementById('cartPercentBadge').textContent = `${pct}%`;
+      document.getElementById('cartProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById('dayPillsContainer');
+      container.innerHTML = '';
+      ITINERARY_DATA.forEach(day => {
+        const stops = getDayStops(day);
+        const doneCount = stops.filter(s => state.checkedIds[s.id]).length;
+        const allDone = stops.length > 0 && doneCount === stops.length;
+        const isActive = day.id === state.activeDayId;
+
+        const btn = document.createElement('button');
+        btn.className = `spring-btn shrink-0 px-3 py-2 rounded-xl border text-left transition-all ${
+          isActive
+            ? 'day-pill-active'
+            : 'bg-white border-neutral-200 text-neutral-800 hover:border-neutral-400'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">${allDone ? '✅' : day.emoji}</span>
+            <span class="text-xs font-extrabold whitespace-nowrap">${day.shortDate}</span>
+          </div>
+          <div class="text-[10px] font-semibold opacity-75 whitespace-nowrap mt-0.5">${day.weekday} • ${doneCount}/${stops.length}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.activeDayId = day.id;
+          renderDayPills();
+          renderActiveDay();
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderActiveDay() {
+      const day = ITINERARY_DATA.find(d => d.id === state.activeDayId) || ITINERARY_DATA[1];
+      const stops = getDayStops(day);
+      const doneCount = stops.filter(s => state.checkedIds[s.id]).length;
+
+      document.getElementById('addBtnDayLabel').textContent = `${day.dayLabel} (${day.shortDate})`;
+      document.getElementById('modalDaySubtitle').textContent = `Adding to ${day.dayLabel} (${day.shortDate})`;
+
+      const banner = document.getElementById('activeDayBanner');
+      banner.className = 'bg-white rounded-2xl p-4 border border-black/5 shadow-sm pop-in';
+      banner.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F8CB46]/35 text-neutral-900 text-[10px] font-extrabold uppercase tracking-wider">
+              ${day.emoji} ${day.dayLabel} • ${day.weekday}, ${day.shortDate}
+            </span>
+            <h2 class="text-base sm:text-lg font-black text-neutral-900 mt-1.5 leading-snug">${day.title}</h2>
+            <p class="text-xs font-semibold text-neutral-600 mt-1">🏨 ${day.stay}</p>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold ${
+            doneCount === stops.length && stops.length > 0
+              ? 'bg-[#0C831F] text-white'
+              : 'bg-neutral-100 text-neutral-700'
+          }">
+            ${doneCount}/${stops.length} Done
+          </span>
+        </div>
+        ${day.tip ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-[#FAF8F3] border border-[#F8CB46]/50 text-xs font-medium text-neutral-800">💡 ${day.tip}</div>` : ''}
+      `;
+
+      const list = document.getElementById('stopsList');
+      list.innerHTML = '';
+
+      stops.forEach(stop => {
+        const isChecked = !!state.checkedIds[stop.id];
+        const tagColors = {
+          'NEW': 'bg-red-100 text-red-700 border-red-200',
+          'DPA': 'bg-purple-100 text-purple-700 border-purple-200',
+          'Booked': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'Boat': 'bg-sky-100 text-sky-800 border-sky-200',
+          'Custom': 'bg-amber-100 text-amber-800 border-amber-200'
+        };
+        const tagStyle = tagColors[stop.tag] || 'bg-neutral-100 text-neutral-600 border-neutral-200';
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3.5 border transition-all flex items-start justify-between gap-3 ${
+          isChecked
+            ? 'bg-[#0C831F]/5 border-[#0C831F]/30'
+            : 'bg-white border-black/5 shadow-sm'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-[#FAF8F3] border border-black/5 flex items-center justify-center text-xl shrink-0">
+              ${stop.emoji || '📍'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${stop.time ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-neutral-900 text-[#F8CB46]">${stop.time}</span>` : ''}
+                ${stop.tag ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${tagStyle}">${stop.tag}</span>` : ''}
+              </div>
+              <h3 class="text-sm font-extrabold mt-1 leading-snug ${isChecked ? 'line-through text-neutral-400' : 'text-neutral-900'}">
+                ${stop.title}
+              </h3>
+              ${stop.location ? `<p class="text-[11px] font-semibold text-neutral-600 mt-0.5">📍 ${stop.location}</p>` : ''}
+              ${stop.note ? `<p class="text-xs text-neutral-500 mt-0.5 leading-relaxed">${stop.note}</p>` : ''}
+            </div>
+          </div>
+
+          <button class="check-btn spring-btn shrink-0 px-3 py-2 rounded-xl text-[11px] font-black border ${
+            isChecked
+              ? 'bg-[#0C831F] text-white border-[#0C831F] shadow-sm'
+              : 'bg-white text-[#0C831F] border-[#0C831F] hover:bg-[#0C831F]/5'
+          }">
+            ${isChecked ? 'DONE ✓' : 'CHECK'}
+          </button>
+        `;
+
+        const checkBtn = card.querySelector('.check-btn');
+        checkBtn.addEventListener('click', () => {
+          const nowChecked = !state.checkedIds[stop.id];
+          if (nowChecked) {
+            state.checkedIds[stop.id] = true;
+            playSound('check');
+            launchFlyingBadge(checkBtn);
+          } else {
+            delete state.checkedIds[stop.id];
+            playSound('uncheck');
+          }
+          saveState();
+          renderDayPills();
+          renderActiveDay();
+          updateTripCart();
+
+          if (nowChecked) {
+            const updatedStops = getDayStops(day);
+            if (updatedStops.length > 0 && updatedStops.every(s => state.checkedIds[s.id])) {
+              playSound('complete');
+              if (typeof confetti === 'function') {
+                confetti({ particleCount: 95, spread: 75, origin: { y: 0.65 } });
+              }
+            }
+          }
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderStaticTabs() {
+      // Flights Tab
+      document.getElementById('view-flights').innerHTML = FLIGHTS_DATA.map(f => `
+        <div class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-[#0C831F] uppercase tracking-wider">${f.direction}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F8CB46]/40 text-neutral-900">${f.status}</span>
+          </div>
+          <h3 class="text-base font-black text-neutral-900 mt-1">${f.route}</h3>
+          <p class="text-xs font-bold text-neutral-700 mt-0.5">✈️ ${f.airline}</p>
+          <p class="text-xs text-neutral-500 mt-1">${f.detail}</p>
+        </div>
+      `).join('');
+
+      // Hotels Tab
+      document.getElementById('view-hotels').innerHTML = HOTELS_DATA.map(h => `
+        <div class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm">
+          <h3 class="text-base font-black text-neutral-900">🏨 ${h.name}</h3>
+          <p class="text-xs font-bold text-[#0C831F] mt-0.5">${h.dates}</p>
+          <p class="text-xs text-neutral-600 mt-1">📍 ${h.address}</p>
+          <p class="text-xs text-neutral-600 mt-0.5">📞 ${h.phone}</p>
+          <p class="text-xs font-medium text-neutral-500 mt-1">🕒 ${h.times}</p>
+          ${h.reminder ? `<div class="mt-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">${h.reminder}</div>` : ''}
+        </div>
+      `).join('');
+
+      // Trains & Boats Tab
+      document.getElementById('view-trains').innerHTML = TRAINS_BOATS_DATA.map(t => `
+        <div class="bg-white rounded-2xl p-4 border border-black/5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-neutral-500">${t.date}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0C831F]/10 text-[#0C831F]">${t.badge}</span>
+          </div>
+          <h3 class="text-base font-black text-neutral-900 mt-1">${t.name}</h3>
+          <p class="text-xs font-bold text-neutral-700 mt-0.5">${t.route}</p>
+          <p class="text-xs text-neutral-500 mt-1">${t.note}</p>
+        </div>
+      `).join('');
+    }
+
+    function setupTabs() {
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const daySelector = document.getElementById('daySelectorSection');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+
+          tabBtns.forEach(b => {
+            b.className = b.dataset.tab === target
+              ? 'tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-neutral-900 text-white shadow-sm'
+              : 'tab-btn spring-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/75 text-neutral-900 hover:bg-white';
+          });
+
+          ['itinerary', 'flights', 'hotels', 'trains'].forEach(t => {
+            document.getElementById(`view-${t}`).classList.toggle('hidden', t !== target);
+          });
+          daySelector.classList.toggle('hidden', target !== 'itinerary');
+        });
+      });
+    }
+
+    function setupModal() {
+      const modal = document.getElementById('addModal');
+      const openBtn = document.getElementById('openAddModalBtn');
+      const closeBtn = document.getElementById('closeAddModalBtn');
+      const form = document.getElementById('addStopForm');
+
+      openBtn.addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('inputTitle').value.trim();
+        if (!title) return;
+        const time = document.getElementById('inputTime').value.trim();
+        const emoji = document.getElementById('inputEmoji').value.trim() || '📍';
+        const note = document.getElementById('inputNote').value.trim();
+
+        const dayId = state.activeDayId;
+        if (!state.customStops[dayId]) state.customStops[dayId] = [];
+        state.customStops[dayId].push({
+          id: `custom-${Date.now()}`,
+          time,
+          title,
+          location: '',
+          note,
+          emoji,
+          tag: 'Custom'
+        });
+
+        saveState();
+        form.reset();
+        document.getElementById('inputEmoji').value = '📍';
+        closeModal();
+        playSound('check');
+        renderDayPills();
+        renderActiveDay();
+        updateTripCart();
+      });
+    }
+
+    function setupControls() {
+      const muteBtn = document.getElementById('muteToggleBtn');
+      const updateMuteIcon = () => muteBtn.textContent = state.muted ? '🔇' : '🔊';
+      updateMuteIcon();
+
+      muteBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        saveState();
+        updateMuteIcon();
+      });
+
+      const resetBtn = document.getElementById('resetProgressBtn');
+      const toast = document.getElementById('resetConfirmToast');
+      const yesBtn = document.getElementById('confirmResetYes');
+      const noBtn = document.getElementById('confirmResetNo');
+
+      resetBtn.addEventListener('click', () => {
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+      });
+
+      noBtn.addEventListener('click', () => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      });
+
+      yesBtn.addEventListener('click', () => {
+        state.checkedIds = {};
+        saveState();
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+        renderDayPills();
+        renderActiveDay();
+        updateTripCart();
+      });
+    }
+
+    // Inline PWA Manifest & Android Install Handler
+    function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#F8CB46"/><circle cx="256" cy="256" r="130" fill="#BC002D"/><text x="256" y="295" font-size="110" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900">JP</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      document.getElementById('pwaIconLink').href = iconUrl;
+      document.getElementById('pwaAppleIcon').href = iconUrl;
+
+      const manifest = {
+        name: 'Japan Trip in 14 Days',
+        short_name: 'Japan Trip',
+        description: 'Interactive 14-day Japan itinerary for Neha, Ajay & Avyaan',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#FAF8F3',
+        theme_color: '#F8CB46',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const installModal = document.getElementById('installModal');
+      const closeInstallBtn = document.getElementById('closeInstallModalBtn');
+      const nativeInstallBtn = document.getElementById('triggerNativeInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        nativeInstallBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+        } else {
+          installModal.classList.remove('hidden');
+          installModal.classList.add('flex');
+        }
+      });
+
+      nativeInstallBtn.addEventListener('click', () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(() => {
+            deferredPrompt = null;
+            installModal.classList.add('hidden');
+            installModal.classList.remove('flex');
+          });
+        }
+      });
+
+      const closeModal = () => {
+        installModal.classList.add('hidden');
+        installModal.classList.remove('flex');
+      };
+      closeInstallBtn.addEventListener('click', closeModal);
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) closeModal();
+      });
+    }
+
+    // Boot App
+    loadState();
+    renderStaticTabs();
+    setupTabs();
+    setupModal();
+    setupControls();
+    setupPWA();
+    renderDayPills();
+    renderActiveDay();
+    updateTripCart();
+  </script>
+</body>
+</html>
